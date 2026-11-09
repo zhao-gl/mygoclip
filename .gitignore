@@ -1,0 +1,12 @@
+# Build output
+mygoclip
+mygoclip.exe
+dist/
+
+# Runtime data (history lives next to the binary when run from here)
+*.db
+*.log
+
+# Local scratch: the design draft the UI was built from, and WorkBuddy's notes
+mygoclip-ui.html
+.workbuddy/
