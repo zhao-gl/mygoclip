@@ -59,6 +59,19 @@ else
 	echo "created release v$version (id=$id)"
 fi
 
+# A package that is already attached is replaced, not duplicated: uploading the
+# same name again would leave two files with identical names on the release.
+for f in "$root"/dist/*.zip; do
+	name="$(basename "$f")"
+	aid="$(curl -sS --max-time 30 "$api/releases/$id/attach_files?access_token=$GITEE_TOKEN" |
+		python3 -c 'import json,sys; want=sys.argv[1]
+print(next((a["id"] for a in json.load(sys.stdin) if a.get("name")==want), ""))' "$name")"
+	if [ -n "$aid" ]; then
+		curl -sS --max-time 60 -X DELETE "$api/releases/$id/attach_files/$aid?access_token=$GITEE_TOKEN" >/dev/null
+		echo "replacing $name"
+	fi
+done
+
 for f in "$root"/dist/*.zip; do
 	name="$(basename "$f")"
 	resp="$(curl -sS --max-time 300 -X POST "$api/releases/$id/attach_files" \
